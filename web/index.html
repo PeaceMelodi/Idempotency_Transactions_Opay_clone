@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Opay_clone</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <style>
+      :root {
+        --green: #00b876;
+        --green-dark: #009460;
+        --green-soft: #e6f8f0;
+        --red: #e5484d;
+        --red-soft: #fdecec;
+        --blue: #2f80ed;
+        --blue-soft: #e8f1fd;
+        --text: #1a2b25;
+        --muted: #6b7b75;
+        --border: #e3eae7;
+        --page: #f3f6f5;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      }
+
+      .top-bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+      }
+      .logo { display: flex; align-items: center; gap: 10px; }
+      .logo-icon {
+        width: 36px; height: 36px;
+        display: grid; place-items: center;
+        border-radius: 10px;
+        background: var(--green);
+        color: #fff;
+        font-size: 17px;
+      }
+      .logo-text { font-size: 22px; font-weight: 800; color: var(--green); }
+      .top-bar-tag {
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--green-soft);
+        color: var(--green-dark);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .page { max-width: 1100px; margin: 0 auto; padding: 20px 16px 130px; }
+      .intro { margin: 0 0 16px; color: var(--muted); line-height: 1.5; }
+      .error-banner {
+        margin-bottom: 16px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: var(--red-soft);
+        color: var(--red);
+        font-weight: 600;
+      }
+
+      .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .panel {
+        padding: 18px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-top: 5px solid;
+        border-radius: 18px;
+      }
+      .panel-bad { border-top-color: var(--red); }
+      .panel-good { border-top-color: var(--green); }
+      .panel-title { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 17px; }
+      .panel-bad .panel-title i { color: var(--red); }
+      .panel-good .panel-title i { color: var(--green); }
+
+      .account-block { padding: 14px; margin-bottom: 12px; border-radius: 14px; background: var(--page); }
+      .account-heading { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+      .account-role { color: var(--muted); font-weight: 500; font-size: 13px; }
+      .big-number { margin: 6px 0 10px; font-size: 28px; font-weight: 800; }
+      .stat-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; color: var(--muted); }
+      .stat-row strong { color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+      .dot-red { color: var(--red); font-size: 10px; }
+      .dot-green { color: var(--green); font-size: 10px; }
+
+      .section-title { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-size: 14px; color: var(--muted); }
+      .list { margin: 0; padding: 0; list-style: none; }
+      .list-empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+      .alert-item {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 12px; margin-bottom: 6px;
+        border-radius: 12px;
+        background: var(--green-soft);
+        font-size: 14px; font-weight: 600;
+      }
+      .alert-item i { color: var(--green-dark); }
+
+      .log-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
+      .log-detail { color: var(--red); font-size: 12px; }
+      .badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+      .badge-new { background: var(--green-soft); color: var(--green-dark); }
+      /* Changed: style name now matches the new ALREADY_SENT status */
+      .badge-already-sent { background: var(--blue-soft); color: var(--blue); }
+      .badge-failed { background: var(--red-soft); color: var(--red); }
+      .badge-waiting { background: #eef2f0; color: var(--muted); }
+
+      .control-bar {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 5;
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+        padding: 12px 16px;
+        background: #fff;
+        border-top: 1px solid var(--border);
+      }
+      .button {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 12px 20px;
+        border: 2px solid transparent;
+        border-radius: 999px;
+        font-size: 15px; font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s, transform 0.1s;
+      }
+      .button:active:not(:disabled) { transform: scale(0.97); }
+      .button:disabled { opacity: 0.65; cursor: not-allowed; }
+      .button-primary { background: var(--green); color: #fff; }
+      .button-primary:hover:not(:disabled) { background: var(--green-dark); }
+      .button-outline { background: #fff; color: var(--green-dark); border-color: var(--green); }
+      .button-reset { background: #eef2f0; color: var(--text); }
+
+      @media (max-width: 800px) {
+        .panels { grid-template-columns: 1fr; }
+        .button { flex: 1 1 45%; padding: 12px 10px; font-size: 14px; }
+        .top-bar-tag { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top-bar">
+      <div class="logo">
+        <span class="logo-icon"><i class="fa-solid fa-wallet"></i></span>
+        <span class="logo-text">Opay_clone</span>
+      </div>
+      <span class="top-bar-tag">Idempotency demo</span>
+    </header>
+
+    <main class="page">
+      <p class="intro">
+        The same payment is sent to both sides. Tap it three times, like an impatient person on a
+        slow network, and watch who loses money.
+      </p>
+      <div id="error-banner" class="error-banner" hidden></div>
+      <section id="panels" class="panels"></section>
+    </main>
+
+    <footer class="control-bar">
+      <button id="send-button" class="button button-primary">
+        <i class="fa-solid fa-paper-plane"></i><span id="send-button-label"></span>
+      </button>
+      <button id="tap-three-times-button" class="button button-outline">
+        <i class="fa-solid fa-hand-pointer"></i><span>Tap 3 times</span>
+      </button>
+      <button id="reset-button" class="button button-reset">
+        <i class="fa-solid fa-rotate-left"></i><span>Reset</span>
+      </button>
+    </footer>
+
+    <script>
+      const SENDER_ACCOUNT_NAME = "Ada";
+      const RECEIVER_ACCOUNT_NAME = "Tunde";
+      const SEND_AMOUNT_IN_KOBO = 100000;
+      const GAP_BETWEEN_TAPS_IN_MILLISECONDS = 600;
+
+      const panelDefinitions = {
+        plain: { title: "Without idempotency", iconClass: "fa-circle-xmark", themeClass: "panel-bad" },
+        safe: { title: "With idempotency", iconClass: "fa-circle-check", themeClass: "panel-good" },
+      };
+
+      let senderAccountId = null;
+      let receiverAccountId = null;
+      let senderStartBalanceInKobo = 0;
+      let receiverStartBalanceInKobo = 0;
+      let somethingIsRunning = false;
+
+      function createEmptyPanelState() {
+        return {
+          paymentsIntendedCount: 0,
+          uniqueTransfersById: new Map(),
+          requestLogEntries: [],
+          tapCounter: 0,
+        };
+      }
+      let panelStates = { plain: createEmptyPanelState(), safe: createEmptyPanelState() };
+
+      const sendButton = document.getElementById("send-button");
+      const tapThreeTimesButton = document.getElementById("tap-three-times-button");
+      const resetButton = document.getElementById("reset-button");
+      const errorBanner = document.getElementById("error-banner");
+
+      function formatKoboAsNaira(amountInKobo) {
+        return "₦" + (amountInKobo / 100).toLocaleString("en-NG");
+      }
+
+      function waitForMilliseconds(numberOfMilliseconds) {
+        return new Promise((resolveWhenDone) => setTimeout(resolveWhenDone, numberOfMilliseconds));
+      }
+
+      function createPanelsOnPage() {
+        const panelsContainer = document.getElementById("panels");
+        for (const [panelKind, panelDefinition] of Object.entries(panelDefinitions)) {
+          panelsContainer.insertAdjacentHTML("beforeend", `
+            <article class="panel ${panelDefinition.themeClass}">
+              <h2 class="panel-title"><i class="fa-solid ${panelDefinition.iconClass}"></i> ${panelDefinition.title}</h2>
+
+              <div class="account-block">
+                <div class="account-heading"><i class="fa-solid fa-user"></i> ${SENDER_ACCOUNT_NAME} <span class="account-role">(sender)</span></div>
+                <div class="big-number" id="${panelKind}-sender-balance"></div>
+                <div class="stat-row"><span>Should be</span><strong id="${panelKind}-sender-should-be"></strong></div>
+                <div class="stat-row"><span>Lost extra</span><strong id="${panelKind}-sender-extra"></strong></div>
+              </div>
+
+              <div class="account-block">
+                <div class="account-heading"><i class="fa-solid fa-user"></i> ${RECEIVER_ACCOUNT_NAME} <span class="account-role">(receiver)</span></div>
+                <div class="big-number" id="${panelKind}-receiver-balance"></div>
+                <div class="stat-row"><span>Should be</span><strong id="${panelKind}-receiver-should-be"></strong></div>
+                <div class="stat-row"><span>Got extra</span><strong id="${panelKind}-receiver-extra"></strong></div>
+              </div>
+
+              <h3 class="section-title"><i class="fa-solid fa-bell"></i> ${RECEIVER_ACCOUNT_NAME}'s alerts</h3>
+              <ul class="list" id="${panelKind}-alerts"></ul>
+
+              <h3 class="section-title"><i class="fa-solid fa-list-ul"></i> Request log</h3>
+              <ul class="list" id="${panelKind}-log"></ul>
+            </article>
+          `);
+        }
+      }
+
+      function showExtraAmount(extraElement, extraAmountInKobo) {
+        extraElement.replaceChildren();
+        const dotIcon = document.createElement("i");
+        dotIcon.className = "fa-solid fa-circle " + (extraAmountInKobo > 0 ? "dot-red" : "dot-green");
+        extraElement.append(dotIcon, formatKoboAsNaira(extraAmountInKobo));
+      }
+
+      // Changed: turns a status into a style name and a friendly label
+      function getBadgeClassName(status) {
+        return "badge badge-" + status.toLowerCase().replaceAll("_", "-");
+      }
+      function getBadgeLabel(status) {
+        return status === "ALREADY_SENT" ? "ALREADY SENT" : status;
+      }
+
+      function renderPanel(panelKind) {
+        const panelState = panelStates[panelKind];
+        const allTransfers = [...panelState.uniqueTransfersById.values()];
+        const totalMovedInKobo = allTransfers.reduce((runningTotal, transfer) => runningTotal + transfer.transferAmountInKobo, 0);
+        const totalIntendedInKobo = panelState.paymentsIntendedCount * SEND_AMOUNT_IN_KOBO;
+        const extraMovedInKobo = Math.max(0, totalMovedInKobo - totalIntendedInKobo);
+
+        const getElement = (suffix) => document.getElementById(`${panelKind}-${suffix}`);
+
+        getElement("sender-balance").textContent = formatKoboAsNaira(senderStartBalanceInKobo - totalMovedInKobo);
+        getElement("sender-should-be").textContent = formatKoboAsNaira(senderStartBalanceInKobo - totalIntendedInKobo);
+        showExtraAmount(getElement("sender-extra"), extraMovedInKobo);
+
+        getElement("receiver-balance").textContent = formatKoboAsNaira(receiverStartBalanceInKobo + totalMovedInKobo);
+        getElement("receiver-should-be").textContent = formatKoboAsNaira(receiverStartBalanceInKobo + totalIntendedInKobo);
+        showExtraAmount(getElement("receiver-extra"), extraMovedInKobo);
+
+        const alertsList = getElement("alerts");
+        alertsList.replaceChildren();
+        if (allTransfers.length === 0) {
+          alertsList.innerHTML = '<li class="list-empty">No alerts yet</li>';
+        }
+        for (const transfer of allTransfers) {
+          const alertItem = document.createElement("li");
+          alertItem.className = "alert-item";
+          alertItem.innerHTML = '<i class="fa-solid fa-money-bill-wave"></i>';
+          alertItem.append(`+${formatKoboAsNaira(transfer.transferAmountInKobo)} from ${SENDER_ACCOUNT_NAME}`);
+          alertsList.append(alertItem);
+        }
+
+        const logList = getElement("log");
+        logList.replaceChildren();
+        if (panelState.requestLogEntries.length === 0) {
+          logList.innerHTML = '<li class="list-empty">No requests yet</li>';
+        }
+        for (const logEntry of panelState.requestLogEntries) {
+          const logItem = document.createElement("li");
+          logItem.className = "log-item";
+          const badge = document.createElement("span");
+          badge.className = getBadgeClassName(logEntry.status);
+          if (logEntry.status === "WAITING") {
+            badge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> WAITING';
+          } else {
+            badge.textContent = getBadgeLabel(logEntry.status);
+          }
+          logItem.append(logEntry.tapLabel, "→", badge);
+          if (logEntry.detailText) {
+            const detail = document.createElement("span");
+            detail.className = "log-detail";
+            detail.textContent = logEntry.detailText;
+            logItem.append(detail);
+          }
+          logList.append(logItem);
+        }
+      }
+
+      function renderBothPanels() {
+        renderPanel("plain");
+        renderPanel("safe");
+      }
+
+      async function loadAccountsFromServer() {
+        const response = await fetch("/state");
+        const stateFromServer = await response.json();
+        const senderAccount = stateFromServer.allAccounts.find((account) => account.accountHolderName === SENDER_ACCOUNT_NAME);
+        const receiverAccount = stateFromServer.allAccounts.find((account) => account.accountHolderName === RECEIVER_ACCOUNT_NAME);
+
+        if (!senderAccount || !receiverAccount) {
+          errorBanner.textContent = `Could not find accounts named ${SENDER_ACCOUNT_NAME} and ${RECEIVER_ACCOUNT_NAME}. Press Reset or check the names at the top of the script.`;
+          errorBanner.hidden = false;
+          return;
+        }
+        errorBanner.hidden = true;
+        senderAccountId = senderAccount.accountId;
+        receiverAccountId = receiverAccount.accountId;
+        senderStartBalanceInKobo = senderAccount.accountBalanceInKobo;
+        receiverStartBalanceInKobo = receiverAccount.accountBalanceInKobo;
+      }
+
+      async function sendTransferRequest(panelKind, keyForThisPayment) {
+        const requestHeaders = { "Content-Type": "application/json" };
+        if (panelKind === "safe") {
+          requestHeaders["Idempotency-Key"] = keyForThisPayment;
+        }
+        try {
+          const response = await fetch(panelKind === "plain" ? "/transfer/plain" : "/transfer/safe", {
+            method: "POST",
+            headers: requestHeaders,
+            body: JSON.stringify({
+              senderAccountId,
+              receiverAccountId,
+              transferAmountInKobo: SEND_AMOUNT_IN_KOBO,
+            }),
+          });
+          const responseBody = await response.json();
+          if (!response.ok) {
+            return { status: "FAILED", detailText: responseBody.error };
+          }
+          if (panelKind === "plain") {
+            return { status: "NEW", transfer: responseBody };
+          }
+          // Changed: a repeated key is now called ALREADY_SENT instead of REPLAY
+          return { status: responseBody.keyWasAlreadyUsed ? "ALREADY_SENT" : "NEW", transfer: responseBody.transfer };
+        } catch (errorReachingServer) {
+          return { status: "FAILED", detailText: "could not reach the server" };
+        }
+      }
+
+      async function sendOneTapAndLogIt(panelKind, keyForThisPayment, paymentRunState) {
+        const panelState = panelStates[panelKind];
+        panelState.tapCounter += 1;
+        const logEntry = { tapLabel: `tap ${panelState.tapCounter}`, status: "WAITING", detailText: "" };
+        panelState.requestLogEntries.push(logEntry);
+        renderPanel(panelKind);
+
+        const tapResult = await sendTransferRequest(panelKind, keyForThisPayment);
+
+        logEntry.status = tapResult.status;
+        logEntry.detailText = tapResult.detailText || "";
+        if (tapResult.transfer) {
+          panelState.uniqueTransfersById.set(tapResult.transfer.transferId, tapResult.transfer);
+          if (!paymentRunState.paymentWasCounted) {
+            paymentRunState.paymentWasCounted = true;
+            panelState.paymentsIntendedCount += 1;
+          }
+        }
+        renderPanel(panelKind);
+      }
+
+      async function runPaymentOnPanel(panelKind, numberOfTaps) {
+        const keyForThisPayment = crypto.randomUUID();
+        const paymentRunState = { paymentWasCounted: false };
+        const allTapPromises = [];
+        for (let tapNumber = 1; tapNumber <= numberOfTaps; tapNumber++) {
+          allTapPromises.push(sendOneTapAndLogIt(panelKind, keyForThisPayment, paymentRunState));
+          if (tapNumber < numberOfTaps) {
+            await waitForMilliseconds(GAP_BETWEEN_TAPS_IN_MILLISECONDS);
+          }
+        }
+        await Promise.all(allTapPromises);
+      }
+
+      async function runPaymentOnBothPanels(numberOfTaps) {
+        await Promise.all([runPaymentOnPanel("plain", numberOfTaps), runPaymentOnPanel("safe", numberOfTaps)]);
+      }
+
+      async function resetEverything() {
+        await fetch("/reset", { method: "POST" });
+        panelStates = { plain: createEmptyPanelState(), safe: createEmptyPanelState() };
+        await loadAccountsFromServer();
+        renderBothPanels();
+      }
+
+      function setButtonSpinning(button, isSpinning) {
+        const icon = button.querySelector("i");
+        if (isSpinning) {
+          icon.dataset.originalClass = icon.className;
+          icon.className = "fa-solid fa-spinner fa-spin";
+        } else {
+          icon.className = icon.dataset.originalClass;
+        }
+      }
+
+      async function runWithSpinnerOnButton(clickedButton, workToDo) {
+        if (somethingIsRunning || senderAccountId === null) return;
+        somethingIsRunning = true;
+        for (const button of [sendButton, tapThreeTimesButton, resetButton]) button.disabled = true;
+        setButtonSpinning(clickedButton, true);
+        try {
+          await workToDo();
+        } finally {
+          setButtonSpinning(clickedButton, false);
+          for (const button of [sendButton, tapThreeTimesButton, resetButton]) button.disabled = false;
+          somethingIsRunning = false;
+        }
+      }
+
+      sendButton.addEventListener("click", () => runWithSpinnerOnButton(sendButton, () => runPaymentOnBothPanels(1)));
+      tapThreeTimesButton.addEventListener("click", () => runWithSpinnerOnButton(tapThreeTimesButton, () => runPaymentOnBothPanels(3)));
+      resetButton.addEventListener("click", () => runWithSpinnerOnButton(resetButton, resetEverything));
+
+      document.getElementById("send-button-label").textContent =
+        `Send ${formatKoboAsNaira(SEND_AMOUNT_IN_KOBO)} ${SENDER_ACCOUNT_NAME} → ${RECEIVER_ACCOUNT_NAME}`;
+
+      createPanelsOnPage();
+      loadAccountsFromServer().then(renderBothPanels);
+    </script>
+  </body>
+</html>

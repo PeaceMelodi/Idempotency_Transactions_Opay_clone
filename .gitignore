@@ -1,0 +1,13 @@
+# database key
+.env
+
+# Built programs
+opay_clone
+opay_clone.exe
+*.exe
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

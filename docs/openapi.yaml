@@ -1,0 +1,209 @@
+openapi: 3.0.3
+info:
+  title: Opay Clone API
+  description: >
+    A fake money app that shows why idempotency keys matter.
+    Use GET /state to copy account ids, then try the plain and safe transfers.
+    Amounts are in kobo (100 kobo = 1 naira).
+  version: 1.0.0
+
+servers:
+  - url: /
+
+tags:
+  - name: Transfers
+  - name: Demo helpers
+
+paths:
+  /transfer/plain:
+    post:
+      tags: [Transfers]
+      summary: Plain transfer (ignores the receipt number)
+      description: Send the same request twice and the money moves twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequestBody"
+      responses:
+        "201":
+          description: Money moved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transfer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/AccountNotFound"
+        "422":
+          $ref: "#/components/responses/NotEnoughMoney"
+
+  /transfer/safe:
+    post:
+      tags: [Transfers]
+      summary: Safe transfer (checks the receipt number)
+      description: >
+        Send the same Idempotency-Key twice and the money moves once.
+        The second call returns 200 with keyWasAlreadyUsed set to true.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Any unique text. Reuse the same text to repeat a transfer safely.
+          schema:
+            type: string
+            example: receipt-001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequestBody"
+      responses:
+        "201":
+          description: New transfer, money moved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeTransferResponseBody"
+        "200":
+          description: Key already used, no money moved, original transfer returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeTransferResponseBody"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/AccountNotFound"
+        "422":
+          $ref: "#/components/responses/NotEnoughMoney"
+
+  /state:
+    get:
+      tags: [Demo helpers]
+      summary: Read all accounts and all transfers
+      responses:
+        "200":
+          description: Current state of the database
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StateResponseBody"
+
+  /reset:
+    post:
+      tags: [Demo helpers]
+      summary: Wipe everything and recreate the starting accounts
+      responses:
+        "200":
+          description: Reset done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: everything was reset
+
+components:
+  schemas:
+    TransferRequestBody:
+      type: object
+      required: [senderAccountId, receiverAccountId, transferAmountInKobo]
+      properties:
+        senderAccountId:
+          type: string
+          format: uuid
+          description: Copy from GET /state
+        receiverAccountId:
+          type: string
+          format: uuid
+          description: Copy from GET /state
+        transferAmountInKobo:
+          type: integer
+          format: int64
+          example: 50000
+
+    Transfer:
+      type: object
+      properties:
+        transferId:
+          type: string
+          format: uuid
+        senderAccountId:
+          type: string
+          format: uuid
+        receiverAccountId:
+          type: string
+          format: uuid
+        transferAmountInKobo:
+          type: integer
+          format: int64
+        transferCreatedAt:
+          type: string
+          format: date-time
+
+    SafeTransferResponseBody:
+      type: object
+      properties:
+        transfer:
+          $ref: "#/components/schemas/Transfer"
+        keyWasAlreadyUsed:
+          type: boolean
+
+    Account:
+      type: object
+      properties:
+        accountId:
+          type: string
+          format: uuid
+        accountHolderName:
+          type: string
+        accountBalanceInKobo:
+          type: integer
+          format: int64
+        accountCreatedAt:
+          type: string
+          format: date-time
+
+    StateResponseBody:
+      type: object
+      properties:
+        allAccounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Account"
+        allTransfers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transfer"
+
+    ErrorResponseBody:
+      type: object
+      properties:
+        error:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Bad request (bad body, amount not above zero, same sender and receiver, or missing Idempotency-Key)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponseBody"
+    AccountNotFound:
+      description: Sender or receiver account does not exist
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponseBody"
+    NotEnoughMoney:
+      description: Sender balance is too low
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponseBody"

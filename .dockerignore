@@ -1,0 +1,21 @@
+# Secrets: the key is passed in at runtime instead
+.env
+
+# Not needed inside the image
+.git
+.gitignore
+.vscode/
+.idea/
+
+# Built programs
+opay_clone
+opay_clone.exe
+*.exe
+
+# Docker files themselves
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Notes
+README.md

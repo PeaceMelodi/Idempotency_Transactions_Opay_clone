@@ -1,0 +1,12 @@
+services:
+  opay_clone:
+    # Builds the image from the Dockerfile in this folder
+    build: .
+    # Passes DATABASE_CONNECTION_STRING and SERVER_PORT from .env into the container
+    env_file:
+      - .env
+    # Computer port : container port
+    ports:
+      - "8080:8080"
+    # Starts again by itself if the app crashes
+    restart: unless-stopped
